@@ -3,7 +3,6 @@
 import { useRef, useEffect, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics, RigidBody, BallCollider } from "@react-three/rapier";
-import { EffectComposer, N8AO } from "@react-three/postprocessing";
 import * as THREE from "three";
 import type { RapierRigidBody } from "@react-three/rapier";
 
@@ -93,9 +92,6 @@ function Scene() {
           <TechSphere key={i} index={i} />
         ))}
       </Physics>
-      <EffectComposer enableNormalPass={false}>
-        <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
-      </EffectComposer>
     </>
   );
 }
