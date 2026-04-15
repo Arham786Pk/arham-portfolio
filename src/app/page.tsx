@@ -22,9 +22,7 @@ const CustomCursor = dynamic(() => import("@/components/CustomCursor"), {
 const BackgroundAnimation = dynamic(() => import("@/components/BackgroundAnimation"), {
   ssr: false,
 });
-const TechStack = dynamic(() => import("@/components/TechStack"), {
-  ssr: false,
-});
+import TechStack from "@/components/TechStack";
 
 export default function Home() {
   const [loaded, setLoaded] = useState(false);

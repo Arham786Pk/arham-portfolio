@@ -17,20 +17,29 @@ export default function BackgroundAnimation() {
     canvas.width = w;
     canvas.height = h;
 
-    // Very subtle floating dots — like dust particles in a dark room
+    // Particles — visible network effect
     const dots: { x: number; y: number; vx: number; vy: number; r: number; o: number }[] = [];
-    const count = 50;
+    const count = 100;
 
     for (let i = 0; i < count; i++) {
       dots.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.15,
-        vy: (Math.random() - 0.5) * 0.15,
-        r: Math.random() * 1.5 + 0.5,
-        o: Math.random() * 0.15 + 0.03,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 0.8,
+        o: Math.random() * 0.25 + 0.08,
       });
     }
+
+    let mouseX = -1000;
+    let mouseY = -1000;
+
+    const onMouseMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    };
+    window.addEventListener("mousemove", onMouseMove);
 
     function draw() {
       if (!ctx) return;
@@ -44,26 +53,49 @@ export default function BackgroundAnimation() {
         if (d.y < 0) d.y = h;
         if (d.y > h) d.y = 0;
 
+        // Glow near mouse
+        const mx = d.x - mouseX;
+        const my = d.y - mouseY;
+        const mouseDist = Math.sqrt(mx * mx + my * my);
+        const mouseBoost = mouseDist < 200 ? (1 - mouseDist / 200) * 0.3 : 0;
+
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(94, 234, 212, ${d.o})`;
+        ctx.fillStyle = `rgba(94, 234, 212, ${d.o + mouseBoost})`;
         ctx.fill();
       }
 
-      // Very faint connections — only close particles
+      // Connections
       for (let i = 0; i < dots.length; i++) {
         for (let j = i + 1; j < dots.length; j++) {
           const dx = dots[i].x - dots[j].x;
           const dy = dots[i].y - dots[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
+          if (dist < 150) {
+            const opacity = (1 - dist / 150) * 0.1;
             ctx.beginPath();
             ctx.moveTo(dots[i].x, dots[i].y);
             ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.strokeStyle = `rgba(94, 234, 212, ${(1 - dist / 120) * 0.04})`;
-            ctx.lineWidth = 0.5;
+            ctx.strokeStyle = `rgba(94, 234, 212, ${opacity})`;
+            ctx.lineWidth = 0.6;
             ctx.stroke();
           }
+        }
+      }
+
+      // Mouse connection lines
+      for (const d of dots) {
+        const dx = d.x - mouseX;
+        const dy = d.y - mouseY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 180) {
+          const opacity = (1 - dist / 180) * 0.15;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(mouseX, mouseY);
+          ctx.strokeStyle = `rgba(94, 234, 212, ${opacity})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
         }
       }
 
@@ -83,6 +115,7 @@ export default function BackgroundAnimation() {
     return () => {
       cancelAnimationFrame(animationId);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("mousemove", onMouseMove);
     };
   }, []);
 
@@ -95,7 +128,7 @@ export default function BackgroundAnimation() {
         left: 0,
         width: "100%",
         height: "100%",
-        zIndex: 0,
+        zIndex: -1,
         pointerEvents: "none",
       }}
     />
